@@ -1,0 +1,36 @@
+主节点免密至其他节点不同，排查步骤：
+
+1. 查看次节点（如node1、node2） /etc/ssh/sshd_config 文件中是否将 port 设置为22，如果没有，则将Port 22前 # 去除，再保存退出。
+
+2. 查看 SSH 服务状态
+
+systemctl status sshd
+
+如果显示 inactive(dead) ，执行 systemctl start sshd 启动。
+
+3. 检查 SSH 监听端口
+
+netstat -tulnp | grep sshd
+
+正常：0.0.0.0:22 和 ：：：22
+
+异常：可能显示0.0.0.0:1112（非标准端口），说明配置被修改过。
+
+步骤：修改 /etc/ssh/sshd_config ，将端口设为 Port 22
+
+4. 检查防火墙
+
+systemctl status firewalld
+
+5.检查 SELinux （可能阻止 SSH ，如果没有特殊需求最好关闭）
+
+getenforce 
+
+如果 Enforcing ，临时关闭：setenforce 0 
+
+
+
+
+
+
+
